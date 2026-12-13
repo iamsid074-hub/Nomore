@@ -51,7 +51,7 @@ const themeScript = `
 (function() {
   try {
     var t = localStorage.getItem('nomore-theme');
-    var d = t === 'dark' || ((!t || t === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var d = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     if (d) document.documentElement.classList.add('dark');
   } catch (e) {}
 })();
