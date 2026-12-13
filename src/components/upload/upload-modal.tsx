@@ -1,37 +1,35 @@
 "use client";
 
-import React, { useState } from "react";
-import { CheckCircle2, Info, Smartphone, Trash2, UploadCloud } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Camera,
+  ChevronLeft,
+  ImagePlus,
+  Trash2,
+  UploadCloud,
+} from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { UploadDropzone } from "@/components/upload/upload-dropzone";
 import { UploadQueue } from "@/components/upload/upload-queue";
 import { UploadProgress } from "@/components/upload/upload-progress";
 import { useUploadManager } from "@/components/upload/upload-provider";
 import { useAppShell } from "@/components/layout/app-shell";
 import { formatBytes } from "@/lib/utils";
 
+const ACCEPT_MEDIA =
+  "image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,video/mp4,video/quicktime,video/webm,application/pdf,.heic,.heif,.mov";
+
 export function UploadModal() {
+  const router = useRouter();
   const { isUploadModalOpen, closeUploadModal } = useAppShell();
-  const {
-    tasks,
-    isUploading,
-    overallPercentage,
-    completedCount,
-    enqueueFiles,
-  } = useUploadManager();
+  const { isUploading, overallPercentage, enqueueFiles } = useUploadManager();
 
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
-  const [showRemovalGuide, setShowRemovalGuide] = useState(false);
+  const phoneInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
 
   const stagedBytes = stagedFiles.reduce((sum, f) => sum + f.size, 0);
-  const activeQueueTasks = tasks.filter((t) => t.status !== "cancelled");
-  const allFinished =
-    activeQueueTasks.length > 0 &&
-    !isUploading &&
-    activeQueueTasks.every(
-      (t) => t.status === "completed" || t.status === "failed"
-    );
 
   const handleConfirmMove = () => {
     if (stagedFiles.length === 0) return;
@@ -39,22 +37,82 @@ export function UploadModal() {
     setStagedFiles([]);
   };
 
+  const handleBackToHome = () => {
+    closeUploadModal();
+    router.push("/dashboard");
+  };
+
   return (
     <Dialog
       open={isUploadModalOpen}
       onClose={closeUploadModal}
       title="Move to NOMORE"
-      description="Transfer photos, videos, and files directly to your private cloud vault."
-      maxWidthClass="max-w-lg"
+      maxWidthClass="max-w-md"
+      hideCloseButton
     >
       <div className="space-y-4">
-        <UploadDropzone
-          onFilesSelected={(files) =>
-            setStagedFiles((prev) => [...prev, ...files])
-          }
+        {/* Hidden native inputs */}
+        <input
+          ref={phoneInputRef}
+          type="file"
+          multiple
+          accept={ACCEPT_MEDIA}
+          className="sr-only"
+          onChange={(e) => {
+            if (e.target.files && e.target.files.length > 0) {
+              setStagedFiles((prev) => [
+                ...prev,
+                ...Array.from(e.target.files!),
+              ]);
+            }
+            e.target.value = "";
+          }}
         />
 
-        {/* Staged selection summary before confirming upload */}
+        <input
+          ref={cameraInputRef}
+          type="file"
+          accept="image/*,video/*"
+          capture="environment"
+          className="sr-only"
+          onChange={(e) => {
+            if (e.target.files && e.target.files.length > 0) {
+              enqueueFiles(Array.from(e.target.files));
+            }
+            e.target.value = "";
+          }}
+        />
+
+        {/* Two Apple-style action buttons */}
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => phoneInputRef.current?.click()}
+            className="flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-border-subtle bg-[#F7F8FA] px-4 py-5 text-center transition-all duration-150 hover:bg-[#EEF1F6] active:scale-[0.96] cursor-pointer"
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-blue/12 text-accent-blue">
+              <ImagePlus className="h-5 w-5" />
+            </span>
+            <span className="text-xs font-semibold tracking-tight text-text-primary">
+              Import from Phone
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => cameraInputRef.current?.click()}
+            className="flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-border-subtle bg-[#F7F8FA] px-4 py-5 text-center transition-all duration-150 hover:bg-[#EEF1F6] active:scale-[0.96] cursor-pointer"
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#007AFF] text-white shadow-xs">
+              <Camera className="h-5 w-5" />
+            </span>
+            <span className="text-xs font-semibold tracking-tight text-text-primary">
+              Camera
+            </span>
+          </button>
+        </div>
+
+        {/* Staged selection summary */}
         {stagedFiles.length > 0 && (
           <div className="rounded-2xl border border-border-subtle bg-bg-main p-4">
             <div className="flex items-center justify-between gap-2">
@@ -64,13 +122,13 @@ export function UploadModal() {
                   {stagedFiles.length === 1 ? "file" : "files"} selected
                 </p>
                 <p className="text-xs text-text-secondary">
-                  Total size: {formatBytes(stagedBytes)}
+                  {formatBytes(stagedBytes)}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setStagedFiles([])}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-text-secondary hover:bg-bg-surface hover:text-danger"
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs text-text-secondary hover:bg-bg-surface hover:text-danger"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Clear
@@ -89,69 +147,30 @@ export function UploadModal() {
 
         {/* Overall progress */}
         {isUploading && (
-          <div className="rounded-xl border border-border-subtle bg-bg-main p-3">
+          <div className="rounded-2xl border border-border-subtle bg-bg-main p-3.5">
             <div className="mb-1.5 flex items-center justify-between text-xs">
               <span className="font-medium text-text-primary">
-                Uploading to private cloud...
+                Uploading...
               </span>
               <span className="text-text-secondary">{overallPercentage}%</span>
             </div>
             <UploadProgress percentage={overallPercentage} />
-            <p className="mt-2 flex items-start gap-1.5 text-[11px] text-text-secondary">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              Keep NOMORE open until verification finishes. Mobile browsers
-              pause background uploads if closed.
-            </p>
           </div>
         )}
 
         {/* Active / recent queue */}
         <UploadQueue />
 
-        {/* Honest post-transfer device cleanup guidance */}
-        {allFinished && completedCount > 0 && (
-          <div className="rounded-2xl border border-success/30 bg-success/5 p-4">
-            <div className="flex items-start gap-2.5">
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" />
-              <div className="flex-1">
-                <p className="text-sm font-semibold text-text-primary">
-                  {completedCount}{" "}
-                  {completedCount === 1 ? "item verified" : "items verified"} in
-                  NOMORE
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-                  Your files are safely stored and verified. NOMORE never
-                  deletes originals from your device automatically.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setShowRemovalGuide((v) => !v)}
-                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-accent-blue hover:underline"
-                >
-                  <Smartphone className="h-3.5 w-3.5" />
-                  {showRemovalGuide
-                    ? "Hide instructions"
-                    : "How to remove originals from your phone"}
-                </button>
-                {showRemovalGuide && (
-                  <div className="mt-2.5 space-y-1.5 rounded-xl bg-bg-surface p-3 text-xs text-text-secondary">
-                    <p>
-                      <strong className="text-text-primary">iPhone / iPad:</strong>{" "}
-                      Open the Photos app, select the uploaded items, tap Delete,
-                      then empty &ldquo;Recently Deleted&rdquo; if you want to
-                      reclaim space immediately.
-                    </p>
-                    <p>
-                      <strong className="text-text-primary">Android:</strong>{" "}
-                      Open your Gallery or Google Photos app, select the
-                      uploaded items, and tap Delete / Move to Trash.
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Apple-style Back to Home button */}
+        <Button
+          variant="secondary"
+          size="lg"
+          onClick={handleBackToHome}
+          className="w-full"
+        >
+          <ChevronLeft className="h-4 w-4" />
+          Back to Home
+        </Button>
       </div>
     </Dialog>
   );

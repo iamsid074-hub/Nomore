@@ -12,6 +12,7 @@ interface DialogProps {
   description?: string;
   children: React.ReactNode;
   maxWidthClass?: string;
+  hideCloseButton?: boolean;
 }
 
 export function Dialog({
@@ -21,6 +22,7 @@ export function Dialog({
   description,
   children,
   maxWidthClass = "max-w-md",
+  hideCloseButton = false,
 }: DialogProps) {
   useEffect(() => {
     if (!open) return;
@@ -71,14 +73,16 @@ export function Dialog({
                   </p>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-xl p-1.5 text-text-secondary transition-colors hover:bg-bg-main hover:text-text-primary"
-                aria-label="Close dialog"
-              >
-                <X className="h-4.5 w-4.5" />
-              </button>
+              {!hideCloseButton && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="rounded-xl p-1.5 text-text-secondary transition-colors hover:bg-bg-main hover:text-text-primary"
+                  aria-label="Close dialog"
+                >
+                  <X className="h-4.5 w-4.5" />
+                </button>
+              )}
             </div>
             <div className="mt-4">{children}</div>
           </motion.div>
