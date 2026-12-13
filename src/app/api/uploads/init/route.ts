@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiUser } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { getAppConfig, getR2Env } from "@/lib/env";
+import { getAppConfig } from "@/lib/env";
 import { createAdminClient } from "@/lib/supabase/server";
 import {
   MAX_FILE_SIZE_BYTES,
@@ -15,9 +15,12 @@ import {
 } from "@/lib/media/validation";
 import {
   buildUserObjectKey,
-  createPresignedPutUrl,
   initiateMultipartUpload,
 } from "@/lib/r2/client";
+import {
+  createSignedUploadTarget,
+  getStorageBackend,
+} from "@/lib/storage/provider";
 
 const initSchema = z.object({
   filename: z.string().min(1).max(255),
@@ -57,11 +60,12 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!getR2Env().isConfigured) {
+  const storageBackend = getStorageBackend();
+  if (!storageBackend) {
     return NextResponse.json(
       {
         error:
-          "Cloudflare R2 storage is not configured. Please configure R2 environment variables.",
+          "Cloud storage is not configured. Please configure Supabase or R2 environment variables.",
       },
       { status: 503 }
     );
@@ -208,7 +212,18 @@ export async function POST(request: Request) {
     );
   }
 
-  const isMultipart = input.fileSize > MULTIPART_THRESHOLD_BYTES;
+  if (storageBackend === "supabase" && input.fileSize > 50 * 1024 * 1024) {
+    return NextResponse.json(
+      {
+        error:
+          "Files larger than 50 MB require Cloudflare R2 multipart storage.",
+      },
+      { status: 413 }
+    );
+  }
+
+  const isMultipart =
+    storageBackend === "r2" && input.fileSize > MULTIPART_THRESHOLD_BYTES;
   let multipartUploadId: string | null = null;
 
   try {
@@ -240,7 +255,7 @@ export async function POST(request: Request) {
 
     const thumbnailUploadUrl =
       thumbnailKey && input.thumbnailSize
-        ? await createPresignedPutUrl({
+        ? await createSignedUploadTarget({
             key: thumbnailKey,
             contentType: input.thumbnailMime ?? "image/webp",
             contentLength: input.thumbnailSize,
@@ -263,7 +278,7 @@ export async function POST(request: Request) {
       });
     }
 
-    const uploadUrl = await createPresignedPutUrl({
+    const uploadUrl = await createSignedUploadTarget({
       key: storageKey,
       contentType: spec.mime,
       contentLength: input.fileSize,

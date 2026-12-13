@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
-import { deleteR2Objects } from "@/lib/r2/client";
-import { getR2Env } from "@/lib/env";
+import { deleteStorageObjects, isStorageConfigured } from "@/lib/storage/provider";
 
 export async function GET(request: Request) {
   const cronSecret = process.env.CRON_SECRET;
@@ -12,7 +11,7 @@ export async function GET(request: Request) {
   }
 
   const admin = createAdminClient();
-  const r2Ready = getR2Env().isConfigured;
+  const storageReady = isStorageConfigured();
   let purgedExpired = 0;
   let retriedCleanup = 0;
 
@@ -37,8 +36,8 @@ export async function GET(request: Request) {
       if (m?.thumbnail_key) keys.push(m.thumbnail_key);
     }
 
-    if (r2Ready && keys.length > 0) {
-      await deleteR2Objects(keys).catch(() => {});
+    if (storageReady && keys.length > 0) {
+      await deleteStorageObjects(keys).catch(() => {});
     }
 
     await admin.from("media").delete().in("id", mediaIds);
@@ -56,13 +55,13 @@ export async function GET(request: Request) {
     .lte("next_retry_at", nowIso)
     .limit(100);
 
-  if (r2Ready && queued && queued.length > 0) {
+  if (storageReady && queued && queued.length > 0) {
     for (const item of queued) {
       const keys = [item.storage_key, item.thumbnail_key].filter(
         (k): k is string => Boolean(k)
       );
       try {
-        await deleteR2Objects(keys);
+        await deleteStorageObjects(keys);
         await admin.from("cleanup_queue").delete().eq("id", item.id);
         retriedCleanup += 1;
       } catch (err) {

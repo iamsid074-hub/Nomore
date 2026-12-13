@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiUser } from "@/lib/auth";
-import { getR2Env } from "@/lib/env";
-import { createPresignedGetUrl, isOwnedObjectKey } from "@/lib/r2/client";
+import { isOwnedObjectKey } from "@/lib/r2/client";
+import { createSignedReadUrl, isStorageConfigured } from "@/lib/storage/provider";
 import type { AlbumWithMeta } from "@/types/database";
 
 const createSchema = z.object({
@@ -77,7 +77,7 @@ export async function GET() {
     }
   }
 
-  const r2Configured = getR2Env().isConfigured;
+  const storageReady = isStorageConfigured();
 
   const enriched: AlbumWithMeta[] = await Promise.all(
     albumList.map(async (album) => {
@@ -87,7 +87,7 @@ export async function GET() {
         null;
 
       let coverUrl: string | null = null;
-      if (r2Configured && coverMedia) {
+      if (storageReady && coverMedia) {
         const key =
           coverMedia.thumbnail_key &&
           isOwnedObjectKey(user.id, coverMedia.thumbnail_key)
@@ -97,7 +97,7 @@ export async function GET() {
               ? coverMedia.storage_key
               : null;
         if (key) {
-          coverUrl = await createPresignedGetUrl({
+          coverUrl = await createSignedReadUrl({
             key,
             expiresInSeconds: 300,
           }).catch(() => null);

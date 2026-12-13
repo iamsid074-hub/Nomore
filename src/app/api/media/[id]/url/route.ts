@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireApiUser } from "@/lib/auth";
-import { createPresignedGetUrl, isOwnedObjectKey } from "@/lib/r2/client";
+import { isOwnedObjectKey } from "@/lib/r2/client";
+import { createSignedReadUrl } from "@/lib/storage/provider";
 
 export async function GET(
   request: Request,
@@ -36,7 +37,7 @@ export async function GET(
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const url = await createPresignedGetUrl({
+  const url = await createSignedReadUrl({
     key: media.storage_key,
     expiresInSeconds: 300,
     downloadFilename: download ? media.original_filename : undefined,

@@ -3,12 +3,12 @@ import { z } from "zod";
 import { requireApiUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { validateFileSignature } from "@/lib/media/validation";
+import { completeMultipartUpload } from "@/lib/r2/client";
 import {
-  completeMultipartUpload,
-  deleteR2Object,
-  getR2ObjectHeaderBytes,
-  headR2Object,
-} from "@/lib/r2/client";
+  deleteStorageObject,
+  getStorageObjectHeaderBytes,
+  headStorageObject,
+} from "@/lib/storage/provider";
 
 const schema = z.object({
   sessionId: z.string().uuid(),
@@ -108,21 +108,21 @@ export async function POST(request: Request) {
       });
     }
 
-    // 2. Verify object exists in R2 and size matches
-    const head = await headR2Object(media.storage_key);
-    if (!head.exists || head.contentLength !== media.file_size) {
+    // 2. Verify object exists in cloud storage and size matches
+    const head = await headStorageObject(media.storage_key);
+    if (!head.exists || (head.contentLength > 0 && head.contentLength !== media.file_size)) {
       throw new Error(
         `Uploaded object verification failed (expected ${media.file_size} bytes, got ${head.contentLength}).`
       );
     }
 
     // 3. Server-side magic-byte file signature check
-    const headerBytes = await getR2ObjectHeaderBytes(media.storage_key, 32);
+    const headerBytes = await getStorageObjectHeaderBytes(media.storage_key, 32);
     if (!validateFileSignature(headerBytes, media.mime_type)) {
-      // Remove invalid object from R2 immediately
-      await deleteR2Object(media.storage_key).catch(() => {});
+      // Remove invalid object immediately
+      await deleteStorageObject(media.storage_key).catch(() => {});
       if (media.thumbnail_key) {
-        await deleteR2Object(media.thumbnail_key).catch(() => {});
+        await deleteStorageObject(media.thumbnail_key).catch(() => {});
       }
       throw new Error(
         "File content signature does not match the declared file type."
@@ -132,8 +132,8 @@ export async function POST(request: Request) {
     // 4. Verify thumbnail existence if thumbnail_key was set
     let verifiedThumbKey = media.thumbnail_key;
     if (verifiedThumbKey) {
-      const thumbHead = await headR2Object(verifiedThumbKey);
-      if (!thumbHead.exists || thumbHead.contentLength === 0) {
+      const thumbHead = await headStorageObject(verifiedThumbKey);
+      if (!thumbHead.exists) {
         verifiedThumbKey = null;
       }
     }

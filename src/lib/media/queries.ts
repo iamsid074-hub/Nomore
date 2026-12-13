@@ -1,5 +1,8 @@
-import { getR2Env } from "@/lib/env";
-import { createPresignedGetUrl, isOwnedObjectKey } from "@/lib/r2/client";
+import { isOwnedObjectKey } from "@/lib/r2/client";
+import {
+  createSignedReadUrl,
+  isStorageConfigured,
+} from "@/lib/storage/provider";
 import type { MediaItem, MediaRow } from "@/types/database";
 
 export async function attachMediaUrls(
@@ -8,14 +11,14 @@ export async function attachMediaUrls(
   favoriteIds: Set<string>,
   options: { includePreviewUrl?: boolean } = {}
 ): Promise<MediaItem[]> {
-  const r2Configured = getR2Env().isConfigured;
+  const storageConfigured = isStorageConfigured();
 
   return Promise.all(
     rows.map(async (row) => {
       let thumbnailUrl: string | null = null;
       let previewUrl: string | null = null;
 
-      if (r2Configured && isOwnedObjectKey(userId, row.storage_key)) {
+      if (storageConfigured && isOwnedObjectKey(userId, row.storage_key)) {
         const thumbTarget =
           row.thumbnail_key && isOwnedObjectKey(userId, row.thumbnail_key)
             ? row.thumbnail_key
@@ -24,14 +27,14 @@ export async function attachMediaUrls(
               : null;
 
         if (thumbTarget) {
-          thumbnailUrl = await createPresignedGetUrl({
+          thumbnailUrl = await createSignedReadUrl({
             key: thumbTarget,
             expiresInSeconds: 300,
           }).catch(() => null);
         }
 
         if (options.includePreviewUrl) {
-          previewUrl = await createPresignedGetUrl({
+          previewUrl = await createSignedReadUrl({
             key: row.storage_key,
             expiresInSeconds: 300,
           }).catch(() => null);

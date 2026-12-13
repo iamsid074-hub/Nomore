@@ -1,7 +1,7 @@
 import React from "react";
 import { requireUser } from "@/lib/auth";
-import { getR2Env } from "@/lib/env";
-import { createPresignedGetUrl, isOwnedObjectKey } from "@/lib/r2/client";
+import { isOwnedObjectKey } from "@/lib/r2/client";
+import { createSignedReadUrl, isStorageConfigured } from "@/lib/storage/provider";
 import { AlbumsClient } from "@/components/albums/albums-client";
 import type { AlbumWithMeta } from "@/types/database";
 
@@ -44,12 +44,12 @@ export default async function AlbumsPage() {
       }
     }
 
-    const r2Configured = getR2Env().isConfigured;
+    const storageReady = isStorageConfigured();
     enriched = await Promise.all(
       albumList.map(async (album) => {
         const cover = firstMediaMap.get(album.id) || null;
         let coverUrl: string | null = null;
-        if (r2Configured && cover) {
+        if (storageReady && cover) {
           const key =
             cover.thumbnail_key && isOwnedObjectKey(user.id, cover.thumbnail_key)
               ? cover.thumbnail_key
@@ -58,7 +58,7 @@ export default async function AlbumsPage() {
                 ? cover.storage_key
                 : null;
           if (key) {
-            coverUrl = await createPresignedGetUrl({
+            coverUrl = await createSignedReadUrl({
               key,
               expiresInSeconds: 300,
             }).catch(() => null);

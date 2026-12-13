@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
-import { deleteR2Objects, isOwnedObjectKey } from "@/lib/r2/client";
+import { isOwnedObjectKey } from "@/lib/r2/client";
+import { deleteStorageObjects } from "@/lib/storage/provider";
 
 const schema = z.object({
   mediaIds: z.array(z.string().uuid()).min(1).max(100),
@@ -48,7 +49,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    await deleteR2Objects(keysToDelete);
+    await deleteStorageObjects(keysToDelete);
   } catch (err) {
     // Queue failed R2 deletions for retryable background cleanup
     try {

@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/server";
-import { deleteR2Objects, isOwnedObjectKey } from "@/lib/r2/client";
-import { getR2Env } from "@/lib/env";
+import { isOwnedObjectKey } from "@/lib/r2/client";
+import { deleteStorageObjects, isStorageConfigured } from "@/lib/storage/provider";
 
 const patchSchema = z.object({
   displayName: z.string().trim().min(1).max(80),
@@ -79,9 +79,9 @@ export async function DELETE(request: Request) {
     }
   }
 
-  if (keys.length > 0 && getR2Env().isConfigured) {
+  if (keys.length > 0 && isStorageConfigured()) {
     try {
-      await deleteR2Objects(keys);
+      await deleteStorageObjects(keys);
     } catch {
       try {
         const admin = createAdminClient();

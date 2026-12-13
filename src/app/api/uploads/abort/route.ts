@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiUser } from "@/lib/auth";
-import { abortMultipartUpload, deleteR2Object } from "@/lib/r2/client";
+import { abortMultipartUpload } from "@/lib/r2/client";
+import { deleteStorageObject } from "@/lib/storage/provider";
 
 const schema = z.object({
   sessionId: z.string().uuid(),
@@ -58,10 +59,10 @@ export async function POST(request: Request) {
         uploadId: session.multipart_upload_id,
       }).catch(() => {});
     } else {
-      await deleteR2Object(media.storage_key).catch(() => {});
+      await deleteStorageObject(media.storage_key).catch(() => {});
     }
     if (media.thumbnail_key) {
-      await deleteR2Object(media.thumbnail_key).catch(() => {});
+      await deleteStorageObject(media.thumbnail_key).catch(() => {});
     }
 
     await supabase
