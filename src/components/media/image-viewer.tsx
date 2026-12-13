@@ -110,13 +110,15 @@ export function ImageViewer({
       role="dialog"
       aria-modal="true"
       aria-label={item.original_filename}
-      className="fixed inset-0 z-50 flex flex-col bg-black/95 text-white"
+      className="fixed inset-0 z-50 flex flex-col bg-[#F7F8FA] text-[#17191E]"
     >
       {/* Top Bar */}
-      <div className="pt-safe flex items-center justify-between gap-2 px-4 py-3">
+      <div className="pt-safe flex items-center justify-between gap-2 border-b border-border-subtle/80 bg-white/85 px-4 py-3 backdrop-blur-xl">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{item.original_filename}</p>
-          <p className="text-xs text-white/60">
+          <p className="truncate text-sm font-semibold text-text-primary">
+            {item.original_filename}
+          </p>
+          <p className="text-xs text-text-secondary">
             {formatRelativeDate(item.created_at)} · {formatBytes(item.file_size)}
           </p>
         </div>
@@ -124,19 +126,23 @@ export function ImageViewer({
         <div className="flex items-center gap-1">
           <button
             type="button"
-            onClick={() => setZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))}
+            onClick={() =>
+              setZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))
+            }
             disabled={zoom <= 1}
             aria-label="Zoom out"
-            className="rounded-xl p-2 text-white/80 hover:bg-white/10 disabled:opacity-40"
+            className="rounded-full p-2 text-text-secondary transition-colors hover:bg-bg-main hover:text-text-primary disabled:opacity-35"
           >
             <ZoomOut className="h-4.5 w-4.5" />
           </button>
           <button
             type="button"
-            onClick={() => setZoom((z) => Math.min(3, Number((z + 0.5).toFixed(1))))}
+            onClick={() =>
+              setZoom((z) => Math.min(3, Number((z + 0.5).toFixed(1))))
+            }
             disabled={zoom >= 3}
             aria-label="Zoom in"
-            className="rounded-xl p-2 text-white/80 hover:bg-white/10 disabled:opacity-40"
+            className="rounded-full p-2 text-text-secondary transition-colors hover:bg-bg-main hover:text-text-primary disabled:opacity-35"
           >
             <ZoomIn className="h-4.5 w-4.5" />
           </button>
@@ -144,8 +150,10 @@ export function ImageViewer({
             type="button"
             onClick={() => setShowInfo((s) => !s)}
             aria-label="Image details"
-            className={`rounded-xl p-2 hover:bg-white/10 ${
-              showInfo ? "bg-white/15 text-white" : "text-white/80"
+            className={`rounded-full p-2 transition-colors ${
+              showInfo
+                ? "bg-accent-blue/10 text-accent-blue"
+                : "text-text-secondary hover:bg-bg-main hover:text-text-primary"
             }`}
           >
             <Info className="h-4.5 w-4.5" />
@@ -154,21 +162,21 @@ export function ImageViewer({
             type="button"
             onClick={onClose}
             aria-label="Close viewer"
-            className="rounded-xl p-2 text-white/80 hover:bg-white/10"
+            className="ml-1 flex h-8.5 w-8.5 items-center justify-center rounded-full bg-bg-main text-text-primary transition-colors hover:bg-border-subtle/70"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4.5 w-4.5" />
           </button>
         </div>
       </div>
 
       {/* Main Canvas */}
-      <div className="relative flex flex-1 items-center justify-center overflow-hidden p-4">
+      <div className="relative flex flex-1 items-center justify-center overflow-hidden p-4 sm:p-8">
         {currentIndex > 0 && (
           <button
             type="button"
             onClick={() => onNavigate(currentIndex - 1)}
             aria-label="Previous photo"
-            className="absolute left-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/75"
+            className="absolute left-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-border-subtle bg-white/90 text-text-primary shadow-sm backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -180,10 +188,10 @@ export function ImageViewer({
             src={signedUrl}
             alt={item.original_filename}
             style={{ transform: `scale(${zoom})` }}
-            className="max-h-full max-w-full object-contain transition-transform duration-200 select-none"
+            className="max-h-full max-w-full rounded-2xl object-contain shadow-[0_12px_36px_rgba(23,25,30,0.10)] transition-transform duration-200 select-none"
           />
         ) : (
-          <div className="text-sm text-white/60">
+          <div className="text-sm text-text-secondary">
             {loadingUrl ? "Loading image..." : "Preview unavailable"}
           </div>
         )}
@@ -193,7 +201,7 @@ export function ImageViewer({
             type="button"
             onClick={() => onNavigate(currentIndex + 1)}
             aria-label="Next photo"
-            className="absolute right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/75"
+            className="absolute right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-border-subtle bg-white/90 text-text-primary shadow-sm backdrop-blur-md transition-transform hover:scale-105 active:scale-95"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
@@ -201,12 +209,15 @@ export function ImageViewer({
 
         {/* Metadata Drawer */}
         {showInfo && (
-          <div className="absolute right-4 bottom-4 z-20 w-72 rounded-2xl border border-white/15 bg-black/85 p-4 text-xs backdrop-blur-md">
-            <h3 className="font-semibold text-white">Details</h3>
-            <dl className="mt-2.5 space-y-1.5 text-white/75">
+          <div
+            className="absolute right-4 bottom-4 z-20 w-72 rounded-2xl border border-border-subtle bg-white/95 p-4 text-xs backdrop-blur-xl"
+            style={{ boxShadow: "var(--shadow-elevated)" }}
+          >
+            <h3 className="font-semibold text-text-primary">Details</h3>
+            <dl className="mt-2.5 space-y-1.5 text-text-secondary">
               <div className="flex justify-between gap-2">
                 <dt>File</dt>
-                <dd className="truncate font-medium text-white">
+                <dd className="truncate font-medium text-text-primary">
                   {item.original_filename}
                 </dd>
               </div>
@@ -243,47 +254,55 @@ export function ImageViewer({
         )}
       </div>
 
-      {/* Bottom Actions */}
-      <div className="pb-safe flex items-center justify-center gap-6 border-t border-white/10 px-4 py-3">
-        <button
-          type="button"
-          onClick={() => onToggleFavorite(item)}
-          className="flex flex-col items-center gap-1 text-xs text-white/80 hover:text-white"
+      {/* Floating Apple Pill Action Bar */}
+      <div className="pb-[max(1rem,env(safe-area-inset-bottom))] flex justify-center px-4">
+        <div
+          className="flex items-center gap-2 rounded-full border border-border-subtle/90 bg-white/90 px-3 py-1.5 backdrop-blur-xl"
+          style={{
+            boxShadow:
+              "0 8px 28px rgba(23, 25, 30, 0.10), 0 1px 3px rgba(23, 25, 30, 0.05)",
+          }}
         >
-          <Heart
-            className={`h-5 w-5 ${
-              item.is_favorite ? "fill-red-500 text-red-500" : ""
-            }`}
-          />
-          <span>{item.is_favorite ? "Favorited" : "Favorite"}</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => onToggleFavorite(item)}
+            className="flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-text-primary transition-colors hover:bg-bg-main"
+          >
+            <Heart
+              className={`h-4 w-4 ${
+                item.is_favorite ? "fill-[#FF3B30] text-[#FF3B30]" : ""
+              }`}
+            />
+            <span>{item.is_favorite ? "Favorited" : "Favorite"}</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => onAddToAlbum(item)}
-          className="flex flex-col items-center gap-1 text-xs text-white/80 hover:text-white"
-        >
-          <FolderPlus className="h-5 w-5" />
-          <span>Album</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => onAddToAlbum(item)}
+            className="flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-text-primary transition-colors hover:bg-bg-main"
+          >
+            <FolderPlus className="h-4 w-4" />
+            <span>Album</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={handleDownload}
-          className="flex flex-col items-center gap-1 text-xs text-white/80 hover:text-white"
-        >
-          <Download className="h-5 w-5" />
-          <span>Original</span>
-        </button>
+          <button
+            type="button"
+            onClick={handleDownload}
+            className="flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-text-primary transition-colors hover:bg-bg-main"
+          >
+            <Download className="h-4 w-4" />
+            <span>Original</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => onDelete(item)}
-          className="flex flex-col items-center gap-1 text-xs text-red-400 hover:text-red-300"
-        >
-          <Trash2 className="h-5 w-5" />
-          <span>Delete</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => onDelete(item)}
+            className="flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-[#FF3B30] transition-colors hover:bg-[#FF3B30]/10"
+          >
+            <Trash2 className="h-4 w-4" />
+            <span>Delete</span>
+          </button>
+        </div>
       </div>
     </div>
   );
