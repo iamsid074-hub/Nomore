@@ -44,6 +44,7 @@ export function UploadQueue() {
   if (visibleTasks.length === 0) return null;
 
   const hasCompleted = visibleTasks.some((t) => t.status === "completed");
+  const failedTasks = visibleTasks.filter((t) => t.status === "failed");
 
   return (
     <div className="space-y-2.5">
@@ -51,15 +52,30 @@ export function UploadQueue() {
         <span className="text-xs font-medium text-text-secondary">
           Transfer Queue ({visibleTasks.length})
         </span>
-        {hasCompleted && (
-          <button
-            type="button"
-            onClick={clearCompleted}
-            className="text-xs font-medium text-accent-blue hover:underline"
-          >
-            Clear completed
-          </button>
-        )}
+        <div className="flex items-center gap-3">
+          {failedTasks.length > 1 && (
+            <button
+              type="button"
+              onClick={() => {
+                for (const t of failedTasks) {
+                  retryTask(t.localId, Boolean(t.isDuplicateWarning));
+                }
+              }}
+              className="text-xs font-medium text-accent-blue hover:underline"
+            >
+              Retry all ({failedTasks.length})
+            </button>
+          )}
+          {hasCompleted && (
+            <button
+              type="button"
+              onClick={clearCompleted}
+              className="text-xs font-medium text-accent-blue hover:underline"
+            >
+              Clear completed
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="max-h-64 space-y-2 overflow-y-auto pr-1">

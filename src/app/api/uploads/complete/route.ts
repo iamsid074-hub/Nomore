@@ -108,8 +108,15 @@ export async function POST(request: Request) {
       });
     }
 
-    // 2. Verify object exists in cloud storage and size matches
-    const head = await headStorageObject(media.storage_key);
+    // 2. Verify object exists in cloud storage and size matches (with brief retry for S3/B2 consistency)
+    let head = await headStorageObject(media.storage_key);
+    if (!head.exists) {
+      for (const delayMs of [400, 900]) {
+        await new Promise((r) => setTimeout(r, delayMs));
+        head = await headStorageObject(media.storage_key);
+        if (head.exists) break;
+      }
+    }
     if (!head.exists || (head.contentLength > 0 && head.contentLength !== media.file_size)) {
       throw new Error(
         `Uploaded object verification failed (expected ${media.file_size} bytes, got ${head.contentLength}).`
