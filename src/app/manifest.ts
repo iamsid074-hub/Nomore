@@ -1,6 +1,23 @@
 import type { MetadataRoute } from "next";
 
-export default function manifest(): MetadataRoute.Manifest {
+type ManifestWithShareTarget = MetadataRoute.Manifest & {
+  share_target?: {
+    action: string;
+    method: "POST" | "GET";
+    enctype?: string;
+    params: {
+      title?: string;
+      text?: string;
+      url?: string;
+      files?: Array<{
+        name: string;
+        accept: string[];
+      }>;
+    };
+  };
+};
+
+export default function manifest(): ManifestWithShareTarget {
   return {
     name: "NOMORE",
     short_name: "NOMORE",
@@ -47,5 +64,36 @@ export default function manifest(): MetadataRoute.Manifest {
         url: "/albums",
       },
     ],
+    share_target: {
+      action: "/share-target",
+      method: "POST",
+      enctype: "multipart/form-data",
+      params: {
+        title: "title",
+        text: "text",
+        url: "url",
+        files: [
+          {
+            name: "media",
+            accept: [
+              "image/*",
+              "video/*",
+              "application/pdf",
+              ".jpg",
+              ".jpeg",
+              ".png",
+              ".webp",
+              ".gif",
+              ".heic",
+              ".heif",
+              ".mp4",
+              ".mov",
+              ".webm",
+              ".pdf",
+            ],
+          },
+        ],
+      },
+    },
   };
 }

@@ -4,7 +4,8 @@
  * or authenticated API/HTML responses.
  */
 
-const CACHE_NAME = "nomore-shell-v1";
+const CACHE_NAME = "nomore-shell-v2";
+const SHARE_INBOX_CACHE = "nomore-share-inbox";
 const SHELL_ASSETS = [
   "/offline",
   "/manifest.webmanifest",
@@ -29,7 +30,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_NAME)
+            .filter((key) => key !== CACHE_NAME && key !== SHARE_INBOX_CACHE)
             .map((key) => caches.delete(key))
         )
       )
@@ -45,11 +46,51 @@ self.addEventListener("message", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.method !== "GET") return;
-
   const url = new URL(request.url);
 
-  // Never intercept cross-origin requests (R2 signed URLs, Supabase APIs, etc.)
+  // Handle Web Share Target POST from Android Gallery / Files
+  if (
+    request.method === "POST" &&
+    url.origin === self.location.origin &&
+    url.pathname === "/share-target"
+  ) {
+    event.respondWith(
+      (async () => {
+        try {
+          const formData = await request.formData();
+          const files = formData.getAll("media");
+          const shareCache = await caches.open(SHARE_INBOX_CACHE);
+
+          // Clear any stale unconsumed items first
+          const existing = await shareCache.keys();
+          await Promise.all(existing.map((req) => shareCache.delete(req)));
+
+          let index = 0;
+          for (const entry of files) {
+            if (entry instanceof File && entry.size > 0) {
+              const headers = new Headers({
+                "Content-Type": entry.type || "application/octet-stream",
+                "X-Share-Filename": encodeURIComponent(entry.name || `shared-${index}`),
+              });
+              await shareCache.put(
+                new Request(`/__nomore_shared__/${Date.now()}-${index}`),
+                new Response(entry, { headers })
+              );
+              index += 1;
+            }
+          }
+        } catch {
+          // Proceed to /share-target even if empty
+        }
+        return Response.redirect("/share-target", 303);
+      })()
+    );
+    return;
+  }
+
+  if (request.method !== "GET") return;
+
+  // Never intercept cross-origin requests (R2/B2 signed URLs, Supabase APIs, etc.)
   if (url.origin !== self.location.origin) {
     return;
   }
@@ -59,7 +100,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static Next.js build assets & icons: stale-while-revalidate / cache-first
+  // Static Next.js build assets & icons: cache-first
   if (
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icons/") ||
