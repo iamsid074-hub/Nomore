@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, Search, Settings, User } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Button } from "@/components/ui/button";
 
 export interface HeaderUser {
@@ -81,8 +80,6 @@ export function TopHeader({
             <Plus className="h-4 w-4" />
             Upload
           </Button>
-
-          <ThemeToggle />
 
           <Link
             href="/settings"

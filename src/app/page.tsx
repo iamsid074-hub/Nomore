@@ -9,7 +9,6 @@ import {
   UploadCloud,
 } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 const features = [
   {
@@ -51,7 +50,6 @@ export default function LandingPage() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Logo href="/" />
           <div className="flex items-center gap-2 sm:gap-3">
-            <ThemeToggle />
             <Link
               href="/login"
               className="rounded-xl px-3.5 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-bg-main hover:text-text-primary"

@@ -9,13 +9,9 @@ import {
   HardDrive,
   Lock,
   LogOut,
-  Monitor,
-  Moon,
-  Sun,
   Trash2,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { useTheme, type ThemeMode } from "@/components/providers/theme-provider";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,7 +27,6 @@ export function SettingsClient({
 }) {
   const router = useRouter();
   const { toast } = useToast();
-  const { theme, setTheme } = useTheme();
 
   const [displayName, setDisplayName] = useState(initialDisplayName);
   const [savingName, setSavingName] = useState(false);
@@ -93,16 +88,6 @@ export function SettingsClient({
       setDeletingAccount(false);
     }
   };
-
-  const themeOptions: Array<{
-    value: ThemeMode;
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-  }> = [
-    { value: "light", label: "Light", icon: Sun },
-    { value: "dark", label: "Dark", icon: Moon },
-    { value: "system", label: "System", icon: Monitor },
-  ];
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -192,34 +177,6 @@ export function SettingsClient({
             <LogOut className="h-4 w-4" />
             Sign out
           </Button>
-        </div>
-      </SettingsSection>
-
-      {/* Appearance */}
-      <SettingsSection
-        title="Appearance"
-        description="Choose how NOMORE looks on this device."
-      >
-        <div className="grid grid-cols-3 gap-2.5">
-          {themeOptions.map((opt) => {
-            const Icon = opt.icon;
-            const active = theme === opt.value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => setTheme(opt.value)}
-                className={`flex flex-col items-center gap-2 rounded-xl border p-3.5 text-xs font-medium transition-colors ${
-                  active
-                    ? "border-accent-blue bg-accent-blue/10 text-accent-blue"
-                    : "border-border-subtle bg-bg-main text-text-secondary hover:text-text-primary"
-                }`}
-              >
-                <Icon className="h-4.5 w-4.5" />
-                <span>{opt.label}</span>
-              </button>
-            );
-          })}
         </div>
       </SettingsSection>
 

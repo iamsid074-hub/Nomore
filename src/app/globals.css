@@ -18,22 +18,6 @@
   --shadow-elevated: 0 8px 28px rgba(23, 25, 30, 0.08), 0 1px 3px rgba(23, 25, 30, 0.04);
 }
 
-.dark {
-  --bg-main: #101114;
-  --bg-surface: #191b20;
-  --bg-elevated: #22252b;
-  --text-primary: #f5f6f8;
-  --text-secondary: #969da9;
-  --border-subtle: #30333a;
-  --accent-blue: #79a7ff;
-  --accent-blue-hover: #93b8ff;
-  --danger: #f26368;
-  --success: #34d399;
-  --warning: #f59e0b;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.2);
-  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
-}
-
 @theme inline {
   --color-bg-main: var(--bg-main);
   --color-bg-surface: var(--bg-surface);

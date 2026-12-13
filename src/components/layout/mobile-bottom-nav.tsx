@@ -9,18 +9,15 @@ import {
   Home,
   Image as ImageIcon,
   Menu,
-  Moon,
   Plus,
   Search,
   Settings,
-  Sun,
   Trash2,
   Video,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { useTheme } from "@/components/providers/theme-provider";
 
 const menuLinks = [
   { href: "/albums", label: "Albums", icon: FolderHeart },
@@ -37,7 +34,6 @@ export function MobileBottomNavigation({
 }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const { resolvedTheme, setTheme } = useTheme();
 
   const isActive = (href: string) =>
     pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
@@ -105,23 +101,6 @@ export function MobileBottomNavigation({
                     </Link>
                   );
                 })}
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setTheme(resolvedTheme === "dark" ? "light" : "dark")
-                  }
-                  className="flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium text-text-primary transition-colors hover:bg-bg-main"
-                >
-                  {resolvedTheme === "dark" ? (
-                    <Sun className="h-4.5 w-4.5 shrink-0" />
-                  ) : (
-                    <Moon className="h-4.5 w-4.5 shrink-0" />
-                  )}
-                  <span>
-                    {resolvedTheme === "dark" ? "Light mode" : "Dark mode"}
-                  </span>
-                </button>
               </div>
             </motion.div>
           </div>

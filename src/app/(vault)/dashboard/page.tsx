@@ -75,9 +75,7 @@ export default async function DashboardPage() {
 
         <Card className="p-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-text-primary">
-              Albums
-            </h2>
+            <h2 className="text-sm font-semibold text-text-primary">Albums</h2>
             <Link
               href="/albums"
               className="text-xs font-medium text-accent-blue hover:underline"
@@ -127,7 +125,7 @@ export default async function DashboardPage() {
           fetchUrlBase="/api/media"
           groupByDate={false}
           emptyTitle="Your vault is empty"
-          emptyDescription="Tap Move to NOMORE to upload your media."
+          emptyDescription="Tap Move to NOMORE to upload photos and videos."
         />
       </section>
     </div>
