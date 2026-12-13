@@ -42,6 +42,7 @@ export function MediaLibraryView({
   const [loadingMore, setLoadingMore] = useState(false);
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [selectMode, setSelectMode] = useState(false);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [activeVideo, setActiveVideo] = useState<MediaItem | null>(null);
   const [albumPickerIds, setAlbumPickerIds] = useState<string[] | null>(null);
@@ -220,13 +221,48 @@ export function MediaLibraryView({
     );
   }
 
-  const selectionMode = selectedIds.size > 0;
+  const selectionMode = selectMode || selectedIds.size > 0;
 
   return (
     <div>
+      <div className="mb-3 flex items-center justify-end gap-2">
+        {selectionMode ? (
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setSelectedIds(new Set(items.map((i) => i.id)))}
+            >
+              Select all ({items.length})
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setSelectMode(false);
+                setSelectedIds(new Set());
+              }}
+            >
+              Done
+            </Button>
+          </>
+        ) : (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setSelectMode(true)}
+          >
+            Select
+          </Button>
+        )}
+      </div>
+
       <SelectionToolbar
         selectedCount={selectedIds.size}
-        onClear={() => setSelectedIds(new Set())}
+        onClear={() => {
+          setSelectMode(false);
+          setSelectedIds(new Set());
+        }}
         onFavorite={() => handleFavorite(Array.from(selectedIds), true)}
         onAddToAlbum={() => setAlbumPickerIds(Array.from(selectedIds))}
         onDownload={handleDownloadSelected}
