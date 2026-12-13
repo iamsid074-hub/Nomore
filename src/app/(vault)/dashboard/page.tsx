@@ -111,14 +111,9 @@ export default async function DashboardPage() {
     <div className="space-y-6">
       {/* Header row */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
-            {getGreeting()}, {firstName}
-          </h1>
-          <p className="mt-0.5 text-sm text-text-secondary">
-            Everything personal. One private place.
-          </p>
-        </div>
+        <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
+          {getGreeting()}, {firstName}
+        </h1>
         <DashboardUploadButton />
       </div>
 

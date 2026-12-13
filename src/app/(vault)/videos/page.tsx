@@ -36,14 +36,9 @@ export default async function VideosPage() {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
-            Videos
-          </h1>
-          <p className="mt-0.5 text-sm text-text-secondary">
-            Stored in original format without recompression.
-          </p>
-        </div>
+        <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
+          Videos
+        </h1>
         <DashboardUploadButton />
       </div>
 

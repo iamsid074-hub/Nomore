@@ -38,14 +38,9 @@ export default async function FavoritesPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
-          Favorites
-        </h1>
-        <p className="mt-0.5 text-sm text-text-secondary">
-          Your starred photos, videos, and files.
-        </p>
-      </div>
+      <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
+        Favorites
+      </h1>
 
       <MediaLibraryView
         initialItems={items}

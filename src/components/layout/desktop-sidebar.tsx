@@ -98,12 +98,6 @@ export function DesktopSidebar({ onOpenUpload }: { onOpenUpload: () => void }) {
           );
         })}
       </nav>
-
-      <div className="border-t border-border-subtle p-4">
-        <p className="text-[11px] leading-relaxed text-text-secondary">
-          Everything personal. One private place.
-        </p>
-      </div>
     </aside>
   );
 }

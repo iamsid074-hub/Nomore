@@ -95,14 +95,9 @@ export function AlbumsClient({
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
-            Albums
-          </h1>
-          <p className="mt-0.5 text-sm text-text-secondary">
-            Organize your vault without duplicating files.
-          </p>
-        </div>
+        <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
+          Albums
+        </h1>
         <Button onClick={() => setCreateOpen(true)}>
           <Plus className="h-4 w-4" />
           New album

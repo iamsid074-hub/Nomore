@@ -1,9 +1,10 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabasePublicEnv } from "@/lib/env";
 
-export async function requireUser() {
+export const requireUser = cache(async () => {
   const { isConfigured } = getSupabasePublicEnv();
   if (!isConfigured) {
     redirect("/login?error=supabase_not_configured");
@@ -35,7 +36,7 @@ export async function requireUser() {
       avatarUrl: profile?.avatar_url ?? null,
     },
   };
-}
+});
 
 export async function requireApiUser() {
   const { isConfigured } = getSupabasePublicEnv();

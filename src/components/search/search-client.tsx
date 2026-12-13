@@ -59,14 +59,9 @@ export function SearchClient({
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
-          Search
-        </h1>
-        <p className="mt-0.5 text-sm text-text-secondary">
-          Search by filename, album name, file type, or upload date.
-        </p>
-      </div>
+      <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
+        Search
+      </h1>
 
       {/* SearchBar & Filter toggle */}
       <div className="flex flex-col gap-3 sm:flex-row">

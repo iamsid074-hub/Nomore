@@ -88,9 +88,8 @@ export function RecentlyDeletedClient({
           <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
             Recently Deleted
           </h1>
-          <p className="mt-0.5 text-sm text-text-secondary">
-            Items remain recoverable until their expiration date. Trashed items
-            still count toward storage until permanently deleted.
+          <p className="mt-0.5 text-xs text-text-secondary">
+            30-day recovery window
           </p>
         </div>
 

@@ -58,17 +58,19 @@ export async function proxy(request: NextRequest) {
     },
   });
 
+  // Fast local session check in proxy for instant navigation;
+  // Server Components & API routes verify full auth via supabase.auth.getUser().
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
 
-  if (!user && isProtected) {
+  if (!session?.user && isProtected) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("redirect", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  if (user && isAuthRoute) {
+  if (session?.user && isAuthRoute) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 

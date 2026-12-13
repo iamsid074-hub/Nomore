@@ -106,14 +106,9 @@ export function SettingsClient({
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
-          Settings
-        </h1>
-        <p className="mt-0.5 text-sm text-text-secondary">
-          Manage your NOMORE account, appearance, storage, and security.
-        </p>
-      </div>
+      <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
+        Settings
+      </h1>
 
       {/* Quick navigation cards */}
       <div className="grid gap-3 sm:grid-cols-2">

@@ -36,14 +36,9 @@ export default async function PhotosPage() {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
-            Photos
-          </h1>
-          <p className="mt-0.5 text-sm text-text-secondary">
-            Original quality preserved in private cloud storage.
-          </p>
-        </div>
+        <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
+          Photos
+        </h1>
         <DashboardUploadButton />
       </div>
 
