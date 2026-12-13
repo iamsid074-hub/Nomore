@@ -6,6 +6,7 @@ import type { HeaderUser } from "@/components/layout/top-header";
 import { UploadProvider } from "@/components/upload/upload-provider";
 import { UploadModal } from "@/components/upload/upload-modal";
 import { InstallAppBanner } from "@/components/pwa/pwa-manager";
+import { LaunchSplash } from "@/components/ui/launch-splash";
 
 export function AuthenticatedShell({
   user,
@@ -16,6 +17,7 @@ export function AuthenticatedShell({
 }) {
   return (
     <UploadProvider>
+      <LaunchSplash />
       <AppShell user={user} uploadOverlay={<UploadModal />}>
         <InstallAppBanner />
         {children}

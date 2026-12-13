@@ -1,13 +1,10 @@
-import { MediaGridSkeleton, SkeletonLoader } from "@/components/ui/skeleton";
-
 export default function VaultLoading() {
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between gap-3">
-        <SkeletonLoader className="h-8 w-40" />
-        <SkeletonLoader className="h-10 w-36" />
-      </div>
-      <MediaGridSkeleton count={12} />
+    <div className="flex min-h-[40vh] items-center justify-center">
+      <div
+        aria-label="Loading"
+        className="h-6 w-6 animate-spin rounded-full border-2 border-border-subtle border-t-accent-blue"
+      />
     </div>
   );
 }

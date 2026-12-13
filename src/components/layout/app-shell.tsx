@@ -1,6 +1,8 @@
 "use client";
 
 import React, { createContext, useContext, useState } from "react";
+import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import { DesktopSidebar } from "@/components/layout/desktop-sidebar";
 import { MobileBottomNavigation } from "@/components/layout/mobile-bottom-nav";
 import { TopHeader, type HeaderUser } from "@/components/layout/top-header";
@@ -31,6 +33,7 @@ export function AppShell({
   uploadOverlay?: React.ReactNode;
 }) {
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
     <AppShellContext.Provider
@@ -47,8 +50,15 @@ export function AppShell({
             user={user}
             onOpenUpload={() => setIsUploadModalOpen(true)}
           />
-          <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-24 sm:px-6 lg:pb-10">
-            {children}
+          <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-5 pb-28 sm:px-6 lg:pb-10">
+            <motion.div
+              key={pathname}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {children}
+            </motion.div>
           </main>
         </div>
         <MobileBottomNavigation
