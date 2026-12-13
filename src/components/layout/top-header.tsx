@@ -40,7 +40,7 @@ export function TopHeader({
     .toUpperCase();
 
   return (
-    <header className="pt-safe sticky top-0 z-30 border-b border-border-subtle bg-bg-surface/90 backdrop-blur-md">
+    <header className="pt-safe sticky top-0 z-30 hidden border-b border-border-subtle bg-bg-surface/90 backdrop-blur-md lg:block">
       <div className="flex h-15 items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex items-center gap-3 lg:hidden">
           <Logo href="/dashboard" />
