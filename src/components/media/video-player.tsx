@@ -128,7 +128,7 @@ export function VideoPlayer({
             onError={() =>
               setStreamState({ id: item.id, url: videoUrl, error: true })
             }
-            className="h-full w-full max-h-full max-w-full rounded-2xl bg-black object-contain"
+            className="h-auto w-auto max-h-full max-w-full rounded-3xl bg-black shadow-[0_12px_36px_rgba(23,25,30,0.12)]"
           />
         ) : (
           <p className="text-sm text-text-secondary">Preparing video...</p>

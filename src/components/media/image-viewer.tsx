@@ -133,7 +133,7 @@ export function ImageViewer({
           <img
             src={signedUrl}
             alt={item.original_filename}
-            className="h-full w-full max-h-full max-w-full rounded-2xl object-contain select-none"
+            className="h-auto w-auto max-h-full max-w-full rounded-3xl shadow-[0_12px_36px_rgba(23,25,30,0.10)] select-none"
           />
         ) : (
           <div className="text-sm text-text-secondary">
