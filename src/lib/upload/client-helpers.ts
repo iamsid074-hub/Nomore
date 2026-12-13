@@ -106,13 +106,13 @@ async function canvasToBlob(
   canvas: HTMLCanvasElement
 ): Promise<{ blob: Blob | null; mime: "image/webp" | "image/jpeg" }> {
   const webp = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob((b) => resolve(b), "image/webp", 0.82)
+    canvas.toBlob((b) => resolve(b), "image/webp", 0.72)
   );
   if (webp && webp.size > 0) {
     return { blob: webp, mime: "image/webp" };
   }
   const jpeg = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob((b) => resolve(b), "image/jpeg", 0.82)
+    canvas.toBlob((b) => resolve(b), "image/jpeg", 0.72)
   );
   return { blob: jpeg, mime: "image/jpeg" };
 }
@@ -129,7 +129,7 @@ export async function generateMediaThumbnail(
       const img = new Image();
       img.onload = async () => {
         try {
-          const maxDim = 480;
+          const maxDim = 360;
           const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
           const w = Math.max(1, Math.round(img.width * scale));
           const h = Math.max(1, Math.round(img.height * scale));
@@ -144,7 +144,7 @@ export async function generateMediaThumbnail(
           ctx.drawImage(img, 0, 0, w, h);
           const { blob, mime } = await canvasToBlob(canvas);
           resolve({
-            blob,
+            blob: blob && blob.size < file.size ? blob : null,
             mime,
             width: img.width,
             height: img.height,

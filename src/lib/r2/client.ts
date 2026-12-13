@@ -85,8 +85,18 @@ export async function createPresignedGetUrl(params: {
         }
       : {}),
   });
+
+  // Align signingDate to a 1-hour window for non-download view URLs so the
+  // URL stays identical across tab switches and browsers can HTTP-cache thumbnails.
+  const isViewOnly = !params.downloadFilename;
+  const hourMs = 60 * 60 * 1000;
+  const signingDate = isViewOnly
+    ? new Date(Math.floor(Date.now() / hourMs) * hourMs)
+    : new Date();
+
   return getSignedUrl(client, command, {
-    expiresIn: params.expiresInSeconds ?? 300,
+    expiresIn: isViewOnly ? 7200 : (params.expiresInSeconds ?? 300),
+    signingDate,
   });
 }
 
