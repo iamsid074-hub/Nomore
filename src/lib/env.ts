@@ -27,12 +27,16 @@ export function getR2Env() {
     process.env.R2_ENDPOINT ||
     (accountId ? `https://${accountId}.r2.cloudflarestorage.com` : "");
 
+  const b2Match = endpoint.match(/s3\.([a-z0-9-]+)\.backblazeb2\.com/i);
+  const region = process.env.S3_REGION || (b2Match ? b2Match[1] : "auto");
+
   return {
     accountId,
     accessKeyId,
     secretAccessKey,
     bucketName,
     endpoint,
+    region,
     isConfigured: Boolean(
       accessKeyId && secretAccessKey && bucketName && endpoint
     ),

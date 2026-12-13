@@ -25,7 +25,7 @@ export function getR2Client(): { client: S3Client; bucket: string } {
 
   if (!cachedClient) {
     cachedClient = new S3Client({
-      region: "auto",
+      region: r2.region,
       endpoint: r2.endpoint,
       credentials: {
         accessKeyId: r2.accessKeyId,
