@@ -7,11 +7,7 @@ import {
   Download,
   FolderPlus,
   Heart,
-  Info,
   Trash2,
-  X,
-  ZoomIn,
-  ZoomOut,
 } from "lucide-react";
 import type { MediaItem } from "@/types/database";
 import { formatBytes, formatRelativeDate } from "@/lib/utils";
@@ -39,20 +35,6 @@ export function ImageViewer({
     url: string | null;
     done: boolean;
   }>({ id: "", url: null, done: false });
-  const [zoomState, setZoomState] = useState<{ id: string; value: number }>({
-    id: "",
-    value: 1,
-  });
-  const [showInfo, setShowInfo] = useState(false);
-
-  const zoom = item && zoomState.id === item.id ? zoomState.value : 1;
-  const setZoom = (updater: (prev: number) => number) => {
-    if (!item) return;
-    setZoomState((prev) => ({
-      id: item.id,
-      value: updater(prev.id === item.id ? prev.value : 1),
-    }));
-  };
 
   const signedUrl =
     item && fetched.id === item.id && fetched.url
@@ -112,65 +94,29 @@ export function ImageViewer({
       aria-label={item.original_filename}
       className="fixed inset-0 z-50 flex flex-col bg-[#F7F8FA] text-[#17191E]"
     >
-      {/* Top Bar */}
-      <div className="pt-safe flex items-center justify-between gap-2 border-b border-border-subtle/80 bg-white/85 px-4 py-3 backdrop-blur-xl">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-text-primary">
+      {/* Clean borderless top header */}
+      <div className="flex items-start justify-between gap-3 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-2">
+        <div className="min-w-0 flex-1 pt-1">
+          <p className="truncate text-[17px] font-bold tracking-tight text-text-primary">
             {item.original_filename}
           </p>
-          <p className="text-xs text-text-secondary">
+          <p className="mt-0.5 text-xs font-medium text-text-secondary">
             {formatRelativeDate(item.created_at)} · {formatBytes(item.file_size)}
           </p>
         </div>
 
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() =>
-              setZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))
-            }
-            disabled={zoom <= 1}
-            aria-label="Zoom out"
-            className="rounded-full p-2 text-text-secondary transition-colors hover:bg-bg-main hover:text-text-primary disabled:opacity-35"
-          >
-            <ZoomOut className="h-4.5 w-4.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              setZoom((z) => Math.min(3, Number((z + 0.5).toFixed(1))))
-            }
-            disabled={zoom >= 3}
-            aria-label="Zoom in"
-            className="rounded-full p-2 text-text-secondary transition-colors hover:bg-bg-main hover:text-text-primary disabled:opacity-35"
-          >
-            <ZoomIn className="h-4.5 w-4.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowInfo((s) => !s)}
-            aria-label="Image details"
-            className={`rounded-full p-2 transition-colors ${
-              showInfo
-                ? "bg-accent-blue/10 text-accent-blue"
-                : "text-text-secondary hover:bg-bg-main hover:text-text-primary"
-            }`}
-          >
-            <Info className="h-4.5 w-4.5" />
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close viewer"
-            className="ml-1 flex h-8.5 w-8.5 items-center justify-center rounded-full bg-bg-main text-text-primary transition-colors hover:bg-border-subtle/70"
-          >
-            <X className="h-4.5 w-4.5" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => onDelete(item)}
+          aria-label="Delete photo"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF3B30]/10 text-[#FF3B30] transition-transform hover:bg-[#FF3B30]/15 active:scale-95"
+        >
+          <Trash2 className="h-4.5 w-4.5" />
+        </button>
       </div>
 
-      {/* Main Canvas */}
-      <div className="relative flex flex-1 items-center justify-center overflow-hidden p-4 sm:p-8">
+      {/* Full-fit adaptive image canvas */}
+      <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 py-2 sm:px-6 sm:py-3">
         {currentIndex > 0 && (
           <button
             type="button"
@@ -187,8 +133,7 @@ export function ImageViewer({
           <img
             src={signedUrl}
             alt={item.original_filename}
-            style={{ transform: `scale(${zoom})` }}
-            className="max-h-full max-w-full rounded-2xl object-contain shadow-[0_12px_36px_rgba(23,25,30,0.10)] transition-transform duration-200 select-none"
+            className="h-full w-full max-h-full max-w-full rounded-2xl object-contain select-none"
           />
         ) : (
           <div className="text-sm text-text-secondary">
@@ -206,58 +151,12 @@ export function ImageViewer({
             <ChevronRight className="h-5 w-5" />
           </button>
         )}
-
-        {/* Metadata Drawer */}
-        {showInfo && (
-          <div
-            className="absolute right-4 bottom-4 z-20 w-72 rounded-2xl border border-border-subtle bg-white/95 p-4 text-xs backdrop-blur-xl"
-            style={{ boxShadow: "var(--shadow-elevated)" }}
-          >
-            <h3 className="font-semibold text-text-primary">Details</h3>
-            <dl className="mt-2.5 space-y-1.5 text-text-secondary">
-              <div className="flex justify-between gap-2">
-                <dt>File</dt>
-                <dd className="truncate font-medium text-text-primary">
-                  {item.original_filename}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt>Type</dt>
-                <dd>{item.mime_type}</dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt>Size</dt>
-                <dd>{formatBytes(item.file_size)}</dd>
-              </div>
-              {item.width && item.height && (
-                <div className="flex justify-between gap-2">
-                  <dt>Dimensions</dt>
-                  <dd>
-                    {item.width} × {item.height}
-                  </dd>
-                </div>
-              )}
-              <div className="flex justify-between gap-2">
-                <dt>Uploaded</dt>
-                <dd>{formatRelativeDate(item.created_at)}</dd>
-              </div>
-              {item.checksum && (
-                <div className="flex justify-between gap-2">
-                  <dt>SHA-256</dt>
-                  <dd className="font-mono text-[11px]">
-                    {item.checksum.slice(0, 12)}…
-                  </dd>
-                </div>
-              )}
-            </dl>
-          </div>
-        )}
       </div>
 
-      {/* Floating Apple Pill Action Bar */}
-      <div className="pb-[max(1rem,env(safe-area-inset-bottom))] flex justify-center px-4">
+      {/* Floating Apple Pill Action Bar with iOS blue Back button */}
+      <div className="flex justify-center px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div
-          className="flex items-center gap-2 rounded-full border border-border-subtle/90 bg-white/90 px-3 py-1.5 backdrop-blur-xl"
+          className="flex items-center gap-1.5 rounded-full border border-border-subtle/90 bg-white/92 p-1.5 backdrop-blur-xl"
           style={{
             boxShadow:
               "0 8px 28px rgba(23, 25, 30, 0.10), 0 1px 3px rgba(23, 25, 30, 0.05)",
@@ -296,11 +195,11 @@ export function ImageViewer({
 
           <button
             type="button"
-            onClick={() => onDelete(item)}
-            className="flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-[#FF3B30] transition-colors hover:bg-[#FF3B30]/10"
+            onClick={onClose}
+            className="flex items-center gap-1 rounded-full bg-[#007AFF] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-transform hover:bg-[#0066D6] active:scale-95"
           >
-            <Trash2 className="h-4 w-4" />
-            <span>Delete</span>
+            <ChevronLeft className="h-4 w-4" strokeWidth={2.5} />
+            <span>Back</span>
           </button>
         </div>
       </div>

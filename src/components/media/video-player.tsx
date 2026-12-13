@@ -1,7 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Download, FolderPlus, Heart, Trash2, X } from "lucide-react";
+import {
+  ChevronLeft,
+  Download,
+  FolderPlus,
+  Heart,
+  Trash2,
+} from "lucide-react";
 import type { MediaItem } from "@/types/database";
 import { formatBytes, formatDuration, formatRelativeDate } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -75,27 +81,30 @@ export function VideoPlayer({
       aria-label={item.original_filename}
       className="fixed inset-0 z-50 flex flex-col bg-[#F7F8FA] text-[#17191E]"
     >
-      <div className="pt-safe flex items-center justify-between gap-2 border-b border-border-subtle/80 bg-white/85 px-4 py-3 backdrop-blur-xl">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-text-primary">
+      {/* Clean borderless top header */}
+      <div className="flex items-start justify-between gap-3 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-2">
+        <div className="min-w-0 flex-1 pt-1">
+          <p className="truncate text-[17px] font-bold tracking-tight text-text-primary">
             {item.original_filename}
           </p>
-          <p className="text-xs text-text-secondary">
+          <p className="mt-0.5 text-xs font-medium text-text-secondary">
             {formatRelativeDate(item.created_at)} · {formatBytes(item.file_size)}
             {item.duration ? ` · ${formatDuration(item.duration)}` : ""}
           </p>
         </div>
+
         <button
           type="button"
-          onClick={onClose}
-          aria-label="Close video player"
-          className="flex h-8.5 w-8.5 items-center justify-center rounded-full bg-bg-main text-text-primary transition-colors hover:bg-border-subtle/70"
+          onClick={() => onDelete(item)}
+          aria-label="Delete video"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FF3B30]/10 text-[#FF3B30] transition-transform hover:bg-[#FF3B30]/15 active:scale-95"
         >
-          <X className="h-4.5 w-4.5" />
+          <Trash2 className="h-4.5 w-4.5" />
         </button>
       </div>
 
-      <div className="flex flex-1 items-center justify-center p-4 sm:p-8">
+      {/* Full-fit video canvas */}
+      <div className="flex min-h-0 flex-1 items-center justify-center px-2 py-2 sm:px-6 sm:py-3">
         {playbackError ? (
           <div className="max-w-sm rounded-3xl border border-border-subtle bg-white p-6 text-center shadow-sm">
             <p className="text-sm font-semibold text-text-primary">
@@ -119,16 +128,17 @@ export function VideoPlayer({
             onError={() =>
               setStreamState({ id: item.id, url: videoUrl, error: true })
             }
-            className="max-h-full max-w-full rounded-2xl bg-black shadow-[0_12px_36px_rgba(23,25,30,0.12)]"
+            className="h-full w-full max-h-full max-w-full rounded-2xl bg-black object-contain"
           />
         ) : (
           <p className="text-sm text-text-secondary">Preparing video...</p>
         )}
       </div>
 
-      <div className="pb-[max(1rem,env(safe-area-inset-bottom))] flex justify-center px-4">
+      {/* Floating Apple Pill Action Bar with iOS blue Back button */}
+      <div className="flex justify-center px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div
-          className="flex items-center gap-2 rounded-full border border-border-subtle/90 bg-white/90 px-3 py-1.5 backdrop-blur-xl"
+          className="flex items-center gap-1.5 rounded-full border border-border-subtle/90 bg-white/92 p-1.5 backdrop-blur-xl"
           style={{
             boxShadow:
               "0 8px 28px rgba(23, 25, 30, 0.10), 0 1px 3px rgba(23, 25, 30, 0.05)",
@@ -167,11 +177,11 @@ export function VideoPlayer({
 
           <button
             type="button"
-            onClick={() => onDelete(item)}
-            className="flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-[#FF3B30] transition-colors hover:bg-[#FF3B30]/10"
+            onClick={onClose}
+            className="flex items-center gap-1 rounded-full bg-[#007AFF] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-transform hover:bg-[#0066D6] active:scale-95"
           >
-            <Trash2 className="h-4 w-4" />
-            <span>Delete</span>
+            <ChevronLeft className="h-4 w-4" strokeWidth={2.5} />
+            <span>Back</span>
           </button>
         </div>
       </div>
