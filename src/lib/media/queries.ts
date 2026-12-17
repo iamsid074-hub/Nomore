@@ -33,7 +33,7 @@ export async function attachMediaUrls(
           }).catch(() => null);
         }
 
-        if (options.includePreviewUrl) {
+        if (options.includePreviewUrl || (row.media_type === "video" && !thumbnailUrl)) {
           previewUrl = await createSignedReadUrl({
             key: row.storage_key,
             expiresInSeconds: 300,

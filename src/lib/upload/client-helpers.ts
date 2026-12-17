@@ -123,8 +123,9 @@ export async function generateMediaThumbnail(
 ): Promise<GeneratedThumbnail> {
   if (typeof document === "undefined") return { blob: null };
 
+  const timeoutMs = mediaType === "video" ? 6000 : 3000;
   const timeoutPromise = new Promise<GeneratedThumbnail>((resolve) =>
-    setTimeout(() => resolve({ blob: null }), 3000)
+    setTimeout(() => resolve({ blob: null }), timeoutMs)
   );
 
   return Promise.race([
@@ -182,7 +183,7 @@ async function generateMediaThumbnailInner(
     return new Promise((resolve) => {
       const url = URL.createObjectURL(file);
       const video = document.createElement("video");
-      video.preload = "metadata";
+      video.preload = "auto";
       video.muted = true;
       video.playsInline = true;
 
@@ -190,12 +191,12 @@ async function generateMediaThumbnailInner(
         URL.revokeObjectURL(url);
       };
 
-      video.onloadeddata = () => {
-        const targetTime =
+      video.onloadedmetadata = () => {
+        const dur =
           video.duration && Number.isFinite(video.duration)
-            ? Math.min(1, video.duration * 0.1)
-            : 0;
-        video.currentTime = targetTime;
+            ? video.duration
+            : 1;
+        video.currentTime = Math.max(0.1, Math.min(1, dur * 0.1));
       };
 
       video.onseeked = async () => {

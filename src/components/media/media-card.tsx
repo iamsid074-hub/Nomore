@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Check, FileText, Film, Heart, Image as ImageIcon } from "lucide-react";
+import { Check, FileText, Film, Heart, Image as ImageIcon, Play } from "lucide-react";
 import { cn, formatDuration } from "@/lib/utils";
 import type { MediaItem } from "@/types/database";
 
@@ -54,6 +54,18 @@ export function MediaCard({
               selected && "scale-[0.94] rounded-lg"
             )}
           />
+        ) : item.media_type === "video" && item.preview_url ? (
+          <video
+            src={`${item.preview_url}#t=0.5`}
+            preload="metadata"
+            muted
+            playsInline
+            className={cn(
+              "pointer-events-none h-full w-full object-cover transition-transform duration-200",
+              !selectionMode && "group-hover:scale-[1.03]",
+              selected && "scale-[0.94] rounded-lg"
+            )}
+          />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center bg-bg-main p-2 text-center text-text-secondary">
             {item.media_type === "video" ? (
@@ -70,10 +82,11 @@ export function MediaCard({
         )}
       </button>
 
-      {/* Video duration badge */}
+      {/* Video duration / play badge */}
       {item.media_type === "video" && (
-        <div className="pointer-events-none absolute right-1.5 bottom-1.5 rounded-md bg-black/65 px-1.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
-          {formatDuration(item.duration)}
+        <div className="pointer-events-none absolute right-1.5 bottom-1.5 flex items-center gap-1 rounded-md bg-black/65 px-1.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-xs">
+          <Play className="h-2.5 w-2.5 fill-current" />
+          {item.duration && item.duration > 0 ? formatDuration(item.duration) : null}
         </div>
       )}
 
