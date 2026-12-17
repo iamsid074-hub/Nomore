@@ -49,7 +49,7 @@ export async function POST(request: Request) {
   if ("error" in auth) return auth.error;
   const { user, supabase } = auth;
 
-  const rate = checkRateLimit(`upload-init:${user.id}`, 60, 60_000);
+  const rate = checkRateLimit(`upload-init:${user.id}`, 300, 60_000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Too many upload requests. Please slow down." },

@@ -123,6 +123,21 @@ export async function generateMediaThumbnail(
 ): Promise<GeneratedThumbnail> {
   if (typeof document === "undefined") return { blob: null };
 
+  const timeoutPromise = new Promise<GeneratedThumbnail>((resolve) =>
+    setTimeout(() => resolve({ blob: null }), 3000)
+  );
+
+  return Promise.race([
+    generateMediaThumbnailInner(file, mediaType),
+    timeoutPromise,
+  ]);
+}
+
+async function generateMediaThumbnailInner(
+  file: File,
+  mediaType: MediaType
+): Promise<GeneratedThumbnail> {
+
   if (mediaType === "photo") {
     return new Promise((resolve) => {
       const url = URL.createObjectURL(file);

@@ -18,8 +18,7 @@ import { useUploadManager } from "@/components/upload/upload-provider";
 import { useAppShell } from "@/components/layout/app-shell";
 import { formatBytes } from "@/lib/utils";
 
-const ACCEPT_MEDIA =
-  "image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,video/mp4,video/quicktime,video/webm,application/pdf,.heic,.heif,.mov";
+const ACCEPT_MEDIA = "image/*,video/*,application/pdf";
 
 const easeApple: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -65,13 +64,14 @@ export function UploadModal() {
           accept={ACCEPT_MEDIA}
           className="sr-only"
           onChange={(e) => {
-            if (e.target.files && e.target.files.length > 0) {
-              setStagedFiles((prev) => [
-                ...prev,
-                ...Array.from(e.target.files!),
-              ]);
+            const input = e.currentTarget;
+            const picked = input.files ? Array.from(input.files) : [];
+            if (picked.length > 0) {
+              setStagedFiles((prev) => [...prev, ...picked]);
             }
-            e.target.value = "";
+            setTimeout(() => {
+              input.value = "";
+            }, 0);
           }}
         />
 
@@ -82,10 +82,14 @@ export function UploadModal() {
           capture="environment"
           className="sr-only"
           onChange={(e) => {
-            if (e.target.files && e.target.files.length > 0) {
-              enqueueFiles(Array.from(e.target.files));
+            const input = e.currentTarget;
+            const picked = input.files ? Array.from(input.files) : [];
+            if (picked.length > 0) {
+              enqueueFiles(picked);
             }
-            e.target.value = "";
+            setTimeout(() => {
+              input.value = "";
+            }, 0);
           }}
         />
 
